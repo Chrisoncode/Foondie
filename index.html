@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101820">
+  <title>Foondie - Know What You Eat</title>
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <button class="brand" data-route="dashboard" aria-label="Foondie dashboard">
+        <span class="brand-mark">F</span>
+        <span class="brand-name">Foondie</span>
+      </button>
+      <nav class="nav-list" id="desktopNav">
+        <button class="nav-item active" data-route="dashboard"><span class="nav-icon">▦</span><span>Dashboard</span></button>
+        <button class="nav-item" data-route="database"><span class="nav-icon">◫</span><span>Food Database</span></button>
+        <button class="nav-item" data-route="add"><span class="nav-icon">＋</span><span>Add Food</span></button>
+        <button class="nav-item" data-route="diary"><span class="nav-icon">☷</span><span>Food Diary</span></button>
+        <button class="nav-item" data-route="history"><span class="nav-icon">↗</span><span>Nutrition History</span></button>
+        <button class="nav-item" data-route="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="nav-item compact" data-action="export"><span class="nav-icon">⇩</span><span>Export data</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-brand" data-route="dashboard"><span class="brand-mark">F</span><span>Foondie</span></button>
+        <div class="topbar-actions">
+          <button class="icon-button" id="themeToggle" type="button" title="Toggle colour theme" aria-label="Toggle colour theme">☾</button>
+          <button class="profile-button" data-route="settings" type="button" aria-label="Open settings">FS</button>
+        </div>
+      </header>
+
+      <div id="app" tabindex="-1"></div>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <button class="mobile-nav-item active" data-route="dashboard"><span>▦</span><small>Today</small></button>
+    <button class="mobile-nav-item" data-route="database"><span>◫</span><small>Foods</small></button>
+    <button class="mobile-nav-item" data-route="add"><span>＋</span><small>Add</small></button>
+    <button class="mobile-nav-item" data-route="diary"><span>☷</span><small>Diary</small></button>
+    <button class="mobile-nav-item" data-route="settings"><span>⚙</span><small>Settings</small></button>
+  </nav>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script src="./assets/js/calculator.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/database.js"></script>
+  <script src="./assets/js/charts.js"></script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>
