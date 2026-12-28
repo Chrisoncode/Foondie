@@ -343,6 +343,7 @@
   function renderSettings() {
     const targets = storage.getTargets();
     const profile = storage.getProfile();
+    const estimate = calc.estimateTargets(profile);
     app.innerHTML = `
       <section class="page-header"><div><h1>Settings</h1><p>Manage targets and personal preferences</p></div></section>
       <div class="settings-grid">
@@ -366,9 +367,21 @@
             <div class="form-group"><label class="form-label" for="profileAge">Age</label><input class="form-control" id="profileAge" type="number" min="1" value="${escapeHTML(profile.age)}"></div>
             <div class="form-group"><label class="form-label" for="profileHeight">Height (cm)</label><input class="form-control" id="profileHeight" type="number" min="1" value="${escapeHTML(profile.height)}"></div>
             <div class="form-group"><label class="form-label" for="profileWeight">Weight (kg)</label><input class="form-control" id="profileWeight" type="number" min="1" step="0.1" value="${escapeHTML(profile.weight)}"></div>
+            <div class="form-group"><label class="form-label" for="profileSex">Biological sex estimate</label><select class="form-control" id="profileSex"><option ${profile.sex === "Male" ? "selected" : ""}>Male</option><option ${profile.sex === "Female" ? "selected" : ""}>Female</option><option ${profile.sex !== "Male" && profile.sex !== "Female" ? "selected" : ""}>Neutral estimate</option></select></div>
             <div class="form-group"><label class="form-label" for="profileActivity">Activity level</label><select class="form-control" id="profileActivity"><option ${profile.activity === "Low" ? "selected" : ""}>Low</option><option ${profile.activity === "Moderate" ? "selected" : ""}>Moderate</option><option ${profile.activity === "High" ? "selected" : ""}>High</option></select></div>
             <div class="form-group full"><label class="form-label" for="profileGoal">Fitness goal</label><select class="form-control" id="profileGoal"><option ${profile.goal === "Maintenance" ? "selected" : ""}>Maintenance</option><option ${profile.goal === "Muscle gain" ? "selected" : ""}>Muscle gain</option><option ${profile.goal === "Fat loss" ? "selected" : ""}>Fat loss</option></select></div>
-            <div class="form-group full"><button class="primary-button" type="submit">Save profile</button></div>
+            <div class="estimate-card" id="profileEstimate">
+              <h3>Suggested daily targets</h3>
+              ${estimate ? `
+                <p>Estimated from your profile using standard metabolic equations. This is a starting estimate, not medical advice.</p>
+                <div class="estimate-values">
+                  <div class="estimate-value"><strong>${formatNumber(estimate.calories)}</strong><span>kcal</span></div>
+                  <div class="estimate-value"><strong>${formatNumber(estimate.protein)} g</strong><span>protein</span></div>
+                  <div class="estimate-value"><strong>${formatNumber(estimate.carbs)} g</strong><span>carbs</span></div>
+                  <div class="estimate-value"><strong>${formatNumber(estimate.fat)} g</strong><span>fat</span></div>
+                </div>` : '<p>Add age, height and weight to calculate an estimate.</p>'}
+            </div>
+            <div class="form-group full"><button class="primary-button" type="submit">Save profile and apply estimate</button></div>
           </form>
         </div></article>
         <article class="card"><div class="card-header"><h2>Data & storage</h2></div><div class="card-body storage-actions">
@@ -376,6 +389,35 @@
           <label class="secondary-button" style="display:grid;place-items:center"><input id="importFile" type="file" accept=".json,application/json" hidden>Import JSON backup</label>
           <button class="danger-button" type="button" data-action="clear-data">Clear all data</button>
         </div></article>
+      </div>`;
+  }
+
+  function readProfileForm() {
+    const age = document.getElementById("profileAge")?.value || "";
+    const height = document.getElementById("profileHeight")?.value || "";
+    const weight = document.getElementById("profileWeight")?.value || "";
+    const sex = document.getElementById("profileSex")?.value || "Neutral estimate";
+    const activity = document.getElementById("profileActivity")?.value || "Moderate";
+    const goal = document.getElementById("profileGoal")?.value || "Maintenance";
+    return { age, height, weight, sex, activity, goal };
+  }
+
+  function updateProfileEstimate() {
+    const estimateCard = document.getElementById("profileEstimate");
+    if (!estimateCard) return;
+    const estimate = calc.estimateTargets(readProfileForm());
+    if (!estimate) {
+      estimateCard.innerHTML = "<h3>Suggested daily targets</h3><p>Add age, height and weight to calculate an estimate.</p>";
+      return;
+    }
+    estimateCard.innerHTML = `
+      <h3>Suggested daily targets</h3>
+      <p>Estimated from your profile using standard metabolic equations. This is a starting estimate, not medical advice.</p>
+      <div class="estimate-values">
+        <div class="estimate-value"><strong>${formatNumber(estimate.calories)}</strong><span>kcal</span></div>
+        <div class="estimate-value"><strong>${formatNumber(estimate.protein)} g</strong><span>protein</span></div>
+        <div class="estimate-value"><strong>${formatNumber(estimate.carbs)} g</strong><span>carbs</span></div>
+        <div class="estimate-value"><strong>${formatNumber(estimate.fat)} g</strong><span>fat</span></div>
       </div>`;
   }
 
@@ -540,6 +582,9 @@
   });
 
   document.addEventListener("change", (event) => {
+    if (["profileAge", "profileHeight", "profileWeight", "profileSex", "profileActivity", "profileGoal"].includes(event.target.id)) {
+      updateProfileEstimate();
+    }
     if (event.target.id === "dateSelector") {
       selectedDate = event.target.value || toISODate(new Date());
       render();
@@ -615,6 +660,9 @@
       input.setSelectionRange(databaseQuery.length, databaseQuery.length);
     }
     if (event.target.id === "quantityInput") updatePreview();
+    if (["profileAge", "profileHeight", "profileWeight", "profileSex", "profileActivity", "profileGoal"].includes(event.target.id)) {
+      updateProfileEstimate();
+    }
   });
 
   document.addEventListener("submit", (event) => {
@@ -672,14 +720,17 @@
       renderSettings();
     }
     if (event.target.id === "profileForm") {
-      storage.setProfile({
-        age: document.getElementById("profileAge").value,
-        height: document.getElementById("profileHeight").value,
-        weight: document.getElementById("profileWeight").value,
-        activity: document.getElementById("profileActivity").value,
-        goal: document.getElementById("profileGoal").value
-      });
-      toast("Profile saved.");
+      const profile = readProfileForm();
+      const profileValues = [profile.age, profile.height, profile.weight];
+      if (profileValues.some((value) => !value || !Number.isFinite(Number(value)) || Number(value) <= 0)) {
+        toast("Enter a valid age, height and weight to calculate targets.", true);
+        return;
+      }
+      const estimate = calc.estimateTargets(profile);
+      storage.setProfile(profile);
+      storage.setTargets({ ...estimate, preset: profile.goal });
+      toast("Profile saved and daily targets calculated.");
+      renderSettings();
     }
   });
 
@@ -687,17 +738,26 @@
     if (event.target.id === "saveFoodButton") saveSelectedFood();
     const preset = event.target.closest("[data-preset]");
     if (preset) {
-      const presets = {
-        Maintenance: { calories: 2950, protein: 165, carbs: 405, fat: 75 },
-        "Muscle gain": { calories: 3200, protein: 190, carbs: 420, fat: 80 },
-        "Fat loss": { calories: 2200, protein: 180, carbs: 220, fat: 65 },
-        Custom: storage.getTargets()
-      };
       const name = preset.dataset.preset;
-      const values = presets[name];
-      storage.setTargets({ ...values, preset: name });
+      if (name === "Custom") {
+        const targets = { ...storage.getTargets(), preset: "Custom" };
+        storage.setTargets(targets);
+        renderSettings();
+        toast("Custom targets selected.");
+        return;
+      }
+      const profile = { ...storage.getProfile(), goal: name };
+      const estimate = calc.estimateTargets(profile);
+      if (!estimate) {
+        storage.setProfile(profile);
+        renderSettings();
+        toast("Choose the goal, then enter profile details to calculate targets.", true);
+        return;
+      }
+      storage.setProfile(profile);
+      storage.setTargets({ ...estimate, preset: name });
       renderSettings();
-      toast(name + " targets applied.");
+      toast(name + " targets calculated from your profile.");
     }
   });
 

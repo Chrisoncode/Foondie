@@ -22,7 +22,7 @@ window.FoondieStorage = (() => {
 
   const defaults = {
     targets: { calories: 2950, protein: 165, carbs: 405, fat: 75, preset: "Custom" },
-    profile: { age: "", height: "", weight: "", activity: "Moderate", goal: "Maintenance" },
+    profile: { age: "", height: "", weight: "", sex: "Neutral estimate", activity: "Moderate", goal: "Maintenance" },
     customFoods: [],
     logs: {},
     theme: "light"

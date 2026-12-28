@@ -11,6 +11,7 @@ Foondie is a responsive, browser-based food and macronutrient tracking applicati
 - Gram, millilitre, individual-unit and serving calculations
 - Custom food creation, editing and deletion
 - Editable manual daily targets and preset target profiles
+- Profile-based calorie and macronutrient estimates
 - JSON import and export
 - Responsive desktop, tablet and mobile interfaces
 - Canvas-based macro and historical charts with no external runtime dependency
@@ -64,6 +65,8 @@ The project uses relative paths and should work from a GitHub Pages subdirectory
 Add screenshots of the dashboard, food database and mobile layout here after publication.
 
 ## Data accuracy
+
+Profile calorie suggestions use a standard basal-metabolic estimate, an activity factor and a goal adjustment. Protein, carbohydrate and fat targets are then calculated from body weight and calorie allocation. These suggestions are clearly labelled as estimates and are not medical or nutritional prescriptions.
 
 Built-in entries are based on commonly available USDA-style food references where indicated. Entries marked **Estimated** use estimate or representative preparation references and must not be treated as verified values for a particular product or recipe. Kenyan and East African entries are especially variable: raw, cooked and prepared entries are kept separate. Users can create or edit custom entries for exact labels or recipes.
 
